@@ -56,6 +56,10 @@ The scripts are the ones given in the lab, with these exceptions:
 3. **`tools/tsprobe.sh` and `tools/gap.awk`** (new files): a probe that prefixes every request with its timestamp,
    and the computation of the outage between the last good answer and the first good answer after it. They
    complement `probe.sh`, because one unanswered request can take up to the 2 s curl timeout.
+4. **`.github/workflows/cd.yml`**: the name of the build step is quoted. In the lab version,
+   `name: Build the images (in a real pipeline: the images published in Lab 8)` contains `: ` inside a plain
+   YAML value, so the file does not parse and GitHub rejects the whole workflow ("workflow file issue",
+   run 46735137695 failed in 0 s without starting a job). Only the quotes were added; the steps are unchanged.
 
 Note on `.gitignore`: the pattern `router/upstream.conf` from the lab only matches a `router/` folder at the root of
 the repository, so it does not ignore `rolling/router/upstream.conf`. The router configurations of `blue-green/`,

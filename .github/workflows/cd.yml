@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Build the images (in a real pipeline: the images published in Lab 8)
+      - name: "Build the images (in a real pipeline: the images published in Lab 8)"
         run: |
           docker build -t demo-app:1.0.0       --build-arg APP_VERSION=1.0.0 app
           docker build -t demo-app:2.0.0       --build-arg APP_VERSION=2.0.0 app

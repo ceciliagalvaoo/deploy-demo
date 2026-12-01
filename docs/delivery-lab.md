@@ -318,6 +318,10 @@ The log should include the segment so the analysis stays within it.
 **On GitHub Actions.** _To fill after the push: run ID of the passing run with the three jobs, the artifacts
 `probe-blue-green`, `probe-rolling`, `probe-canary-abort`, and the run ID of the deliberately failing run._
 
+The first push (run 46735137695) failed in 0 s without starting a job: GitHub reported a workflow file issue. The
+step name `Build the images (in a real pipeline: the images published in Lab 8)` from the lab contains `: ` inside a
+plain YAML value, so the file does not parse. I quoted the name; nothing else in the workflow changed.
+
 **Strategy broken on purpose.** Health wait and smoke test commented out in `deploy-bluegreen.sh`, and the blue-green
 scenario deploys `2.1.0-broken` (change: `evidence/task-6-deliberate-failure.patch`). Locally: `requests=67 failed=0`,
 then `FAILED: the final version is not 2.0.0`, exit code 1. The assertion that fails is **`assert_final_version`**.

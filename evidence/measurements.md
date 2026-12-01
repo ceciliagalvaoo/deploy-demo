@@ -50,5 +50,6 @@ probe (`tools/tsprobe.sh`) was run as well, because one unanswered request can t
 |---|---|---|---|
 | `blue-green`, `rolling`, `canary-abort` | local ([evidence](task-6-local-scenarios.txt)) | all PASSED (127 / 0 failed, 378 / 0 failed, abort at 29.4 %) | – |
 | blue-green broken on purpose | local ([evidence](task-6-deliberate-failure-local.txt)) | FAILED at `assert_final_version` (0 failed requests, but the final version was 2.1.0) | – |
+| `cd.yml` on the first push (lab workflow as given) | GitHub Actions | failed in 0 s, no job started: invalid YAML (`: ` in the unquoted step name) | 46735137695 / none |
 | `cd.yml` on push to `main` | GitHub Actions | _to fill_ | _to fill_ |
 | `cd.yml` with the deliberate break | GitHub Actions | _to fill_ | _to fill_ |
