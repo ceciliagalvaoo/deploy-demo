@@ -1,0 +1,41 @@
+# Task 6.1: the CI scenarios run locally
+date: 2026-12-01T20:03:46+01:00
+
+## $ bash ci/scenario.sh blue-green
+live environment: blue
+live: blue   idle: green   deploying 2.0.0 to green
+live environment: green
+rollback is one command:  ./switch.sh blue
+requests=127  failed=0
+scenario blue-green: PASSED
+(exit code: 0)
+--- ci/probe-blue-green.log summary ---
+    104 1.0.0 200
+     23 2.0.0 200
+
+## $ bash ci/scenario.sh rolling
+started 4 instances of 1.0.0 behind http://localhost:8080
+replaced app-7603 with app-305e (2.0.0)
+replaced app-74ce with app-13a2 (2.0.0)
+replaced app-3d28 with app-3c5d (2.0.0)
+replaced app-08e0 with app-6217 (2.0.0)
+rollout of 2.0.0 finished
+requests=378  failed=0
+scenario rolling: PASSED
+(exit code: 0)
+--- ci/probe-rolling.log summary ---
+    220 1.0.0 200
+    158 2.0.0 200
+
+## $ bash ci/scenario.sh canary-abort
+canary share: 0 %
+1) deploying the canary 2.2.0-flaky with 0 % of the traffic
+2) the canary receives 5 % of the traffic
+   canary error rate: 29.4 %   (limit: 2 %)
+!! the canary is not healthy: ROLLING BACK (all the traffic to stable)
+OK: the rollout of the flaky version was aborted
+scenario canary-abort: PASSED
+(exit code: 0)
+--- ci/probe-canary-abort.log summary ---
+     50 1.0.0 200
+

@@ -1,0 +1,41 @@
+name: cd
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: deploy (${{ matrix.scenario }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [blue-green, rolling, canary-abort]
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build the images (in a real pipeline: the images published in Lab 8)
+        run: |
+          docker build -t demo-app:1.0.0       --build-arg APP_VERSION=1.0.0 app
+          docker build -t demo-app:2.0.0       --build-arg APP_VERSION=2.0.0 app
+          docker build -t demo-app:2.2.0-flaky --build-arg APP_VERSION=2.2.0 --build-arg FAIL_RATE=0.5 app
+
+      - name: Make the scripts executable
+        run: chmod +x *.sh */*.sh
+
+      - name: Deploy in the ephemeral environment and verify the strategy
+        run: bash ci/scenario.sh "${{ matrix.scenario }}"
+
+      - name: Keep the evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-${{ matrix.scenario }}
+          path: ci/probe-*.log

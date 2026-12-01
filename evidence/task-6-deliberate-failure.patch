@@ -1,0 +1,47 @@
+--- a/blue-green/deploy-bluegreen.sh
++++ b/blue-green/deploy-bluegreen.sh
+@@ -13,14 +13,15 @@
+ set_env "$KEY" "$NEW"
+ docker compose up -d --no-deps "$IDLE"                       # 1. deploy to the idle environment
+ 
+-if ! wait_healthy "$(docker compose ps -q "$IDLE")" 30; then # 2. is it ready?
+-  echo "!! $IDLE did not become healthy. Nothing was switched: $LIVE is still live." >&2
+-  exit 1
+-fi
+-if ! smoke "http://localhost:$PORT/" 10; then                # 3. test it directly, without the router
+-  echo "!! smoke test of $IDLE failed. Nothing was switched: $LIVE is still live." >&2
+-  exit 1
+-fi
++# BROKEN ON PURPOSE (Task 6): the health wait and the smoke test are disabled
++# if ! wait_healthy "$(docker compose ps -q "$IDLE")" 30; then # 2. is it ready?
++#   echo "!! $IDLE did not become healthy. Nothing was switched: $LIVE is still live." >&2
++#   exit 1
++# fi
++# if ! smoke "http://localhost:$PORT/" 10; then                # 3. test it directly, without the router
++#   echo "!! smoke test of $IDLE failed. Nothing was switched: $LIVE is still live." >&2
++#   exit 1
++# fi
+ 
+ ./switch.sh "$IDLE"                                          # 4. the switch
+ echo "rollback is one command:  ./switch.sh $LIVE"
+--- a/ci/scenario.sh
++++ b/ci/scenario.sh
+@@ -40,7 +40,7 @@
+      printf 'BLUE_VERSION=1.0.0\nGREEN_VERSION=1.0.0\n' > .env
+      ./switch.sh blue
+      docker compose up -d --wait)
+-    run_with_traffic bash -c 'cd blue-green && ./deploy-bluegreen.sh 2.0.0'
++    run_with_traffic bash -c 'cd blue-green && ./deploy-bluegreen.sh 2.1.0-broken'   # BROKEN ON PURPOSE (Task 6)
+     assert_no_errors
+     assert_final_version 2.0.0
+     ;;
+--- a/.github/workflows/cd.yml
++++ b/.github/workflows/cd.yml
+@@ -26,6 +26,7 @@
+           docker build -t demo-app:1.0.0       --build-arg APP_VERSION=1.0.0 app
+           docker build -t demo-app:2.0.0       --build-arg APP_VERSION=2.0.0 app
+           docker build -t demo-app:2.2.0-flaky --build-arg APP_VERSION=2.2.0 --build-arg FAIL_RATE=0.5 app
++          docker build -t demo-app:2.1.0-broken --build-arg APP_VERSION=2.1.0 --build-arg BROKEN_HEALTH=true app
+ 
+       - name: Make the scripts executable
+         run: chmod +x *.sh */*.sh
