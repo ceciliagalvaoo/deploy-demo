@@ -50,6 +50,6 @@ probe (`tools/tsprobe.sh`) was run as well, because one unanswered request can t
 |---|---|---|---|
 | `blue-green`, `rolling`, `canary-abort` | local ([evidence](task-6-local-scenarios.txt)) | all PASSED (127 / 0 failed, 378 / 0 failed, abort at 29.4 %) | – |
 | blue-green broken on purpose | local ([evidence](task-6-deliberate-failure-local.txt)) | FAILED at `assert_final_version` (0 failed requests, but the final version was 2.1.0) | – |
-| `cd.yml` on the first push (lab workflow as given) | GitHub Actions | failed in 0 s, no job started: invalid YAML (`: ` in the unquoted step name) | 46735137695 / none |
-| `cd.yml` on push to `main` | GitHub Actions | _to fill_ | _to fill_ |
-| `cd.yml` with the deliberate break | GitHub Actions | _to fill_ | _to fill_ |
+| `cd.yml` on the first push (lab workflow as given) | GitHub Actions | failed in 0 s, no job started: invalid YAML (`: ` in the unquoted step name) | 46735137695 / none ([evidence](task-6-github-actions.txt)) |
+| `cd.yml` on push to `main` after quoting the step name | GitHub Actions ([evidence](task-6-github-actions.txt)) | all 3 jobs PASSED: blue-green `requests=107 failed=0` (30 s), rolling `requests=363 failed=0` (1 min 16 s), canary-abort aborted at 58.3 % (41 s) | 46735523372 / `probe-blue-green` 224 B, `probe-rolling` 338 B, `probe-canary-abort` 204 B |
+| `cd.yml` with the deliberate break (branch `ci-deliberate-failure`, `workflow_dispatch`) | GitHub Actions ([evidence](task-6-github-actions.txt)) | blue-green FAILED at `assert_final_version` (`requests=60 failed=0`; 34 answers 1.0.0, then 26 answers from the broken 2.1.0); canary-abort PASSED (50.0 %); rolling FAILED `requests=371 failed=1`: request 1 was sent before the nginx router listened (race in the test setup, not in the rollout; the patch does not touch `rolling/`) | 46736404436 / `probe-blue-green` 220 B, `probe-rolling` 345 B, `probe-canary-abort` 204 B |

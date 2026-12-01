@@ -315,8 +315,13 @@ The log should include the segment so the analysis stays within it.
 | `rolling` | `requests=378 failed=0`, PASSED | no failed requests + final version `2.0.0` |
 | `canary-abort` | `canary error rate: 29.4 %` → aborted, 50 / 50 answers from `1.0.0`, PASSED | the flaky version is not promoted and does not reach users |
 
-**On GitHub Actions.** _To fill after the push: run ID of the passing run with the three jobs, the artifacts
-`probe-blue-green`, `probe-rolling`, `probe-canary-abort`, and the run ID of the deliberately failing run._
+**On GitHub Actions.** ([task-6-github-actions.txt](https://github.com/ceciliagalvaoo/deploy-demo/blob/main/evidence/task-6-github-actions.txt))
+
+| Run | Trigger | Result | Artifacts |
+|---|---|---|---|
+| [46735137695](https://github.com/ceciliagalvaoo/deploy-demo/actions/runs/46735137695) | push to `main` (workflow as given in the lab) | failed in 0 s, no job started: invalid YAML (see below) | none |
+| [46735523372](https://github.com/ceciliagalvaoo/deploy-demo/actions/runs/46735523372) | push to `main` (step name quoted) | **success**: blue-green `requests=107 failed=0`; rolling `requests=363 failed=0`; canary-abort aborted at 58.3 % | `probe-blue-green`, `probe-rolling`, `probe-canary-abort` |
+| [46736404436](https://github.com/ceciliagalvaoo/deploy-demo/actions/runs/46736404436) | `workflow_dispatch` on branch `ci-deliberate-failure` (the patch below) | **failure**: blue-green failed at `assert_final_version`; canary-abort passed (50.0 %); rolling failed with `requests=371 failed=1` | the same three |
 
 The first push (run 46735137695) failed in 0 s without starting a job: GitHub reported a workflow file issue. The
 step name `Build the images (in a real pipeline: the images published in Lab 8)` from the lab contains `: ` inside a
@@ -327,6 +332,16 @@ scenario deploys `2.1.0-broken` (change: `evidence/task-6-deliberate-failure.pat
 then `FAILED: the final version is not 2.0.0`, exit code 1. The assertion that fails is **`assert_final_version`**.
 `assert_no_errors` passes, because the broken image answers `200` on `/` (only `/health` is broken), so the users
 saw no errors. They were simply switched to a release that should never have gone live.
+On GitHub the result was the same: `requests=60 failed=0`, then `FAILED: the final version is not 2.0.0`; the probe
+artifact shows 34 answers from `1.0.0` followed by 26 answers from the broken `2.1.0`. The branch was never merged.
+
+The same run also showed a **flaky check**. The `rolling` job, which the patch does not touch, failed with
+`requests=371 failed=1`. The failed request is the very first one (`000`): `rolling.sh init` starts the nginx router
+with `docker run -d` and returns at once, and `scenario.sh` starts the probe right after it, so the first request can
+reach port 8080 before nginx listens. Every request during the rollout itself succeeded, and the same scenario passed
+in run 46735523372 and locally. It is a race in the test setup, not a downtime of the strategy. It shows that a
+check in a pipeline must start from a known ready state (for example, wait until the router answers before starting
+the probe), or it will fail now and then for a reason unrelated to the change being tested.
 ([task-6-deliberate-failure-local.txt](https://github.com/ceciliagalvaoo/deploy-demo/blob/main/evidence/task-6-deliberate-failure-local.txt))
 
 ### Answers

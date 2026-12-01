@@ -1,0 +1,161 @@
+# Task 6: GitHub Actions runs of .github/workflows/cd.yml
+# Collected on 2026-12-01 20:22:07 UTC with the GitHub CLI (read-only: gh run list / view / download).
+
+$ gh run list --limit 3
+completed	failure	cd	cd	ci-deliberate-failure	workflow_dispatch	46736404436	1m32s	2026-12-01T20:19:29Z
+completed	success	Fix invalid YAML in the CD workflow step name	cd	main	push	46735523372	1m20s	2026-12-01T20:14:54Z
+completed	failure	Add README, comparison table and lab report	cd	main	push	46735137695	0s	2026-12-01T20:12:52Z
+
+==================================================================
+$ gh run view 46735137695
+
+X main cd · 46735137695
+Triggered via push about 9 minutes ago
+
+X This run likely failed because of a workflow file issue.
+
+For more information, see: https://github.com/ceciliagalvaoo/deploy-demo/actions/runs/46735137695
+$ gh api repos/ceciliagalvaoo/deploy-demo/actions/runs/46735137695 --jq '{head_branch,head_sha,event,conclusion,created_at,updated_at}'
+{"conclusion":"failure","created_at":"2026-12-01T20:12:52Z","event":"push","head_branch":"main","head_sha":"57a0c26ebcbf86a3353acbea831e53c61c55351d","updated_at":"2026-12-01T20:12:52Z"}
+$ gh api repos/ceciliagalvaoo/deploy-demo/actions/runs/46735137695/artifacts --jq '.artifacts[] | "\(.name) \(.size_in_bytes) bytes"'
+$ gh run view 46735137695 --log | grep -E 'requests=|PASSED|FAILED|canary error rate|aborted'   (job | timestamp message)
+
+==================================================================
+$ gh run view 46735523372
+
+✓ main cd · 46735523372
+Triggered via push about 7 minutes ago
+
+JOBS
+✓ deploy (canary-abort) in 41s (ID 142958215943)
+✓ deploy (blue-green) in 30s (ID 142958216455)
+✓ deploy (rolling) in 1m16s (ID 142958216528)
+
+ANNOTATIONS
+
+
+
+
+ARTIFACTS
+probe-canary-abort
+probe-blue-green
+probe-rolling
+
+For more information about a job, try: gh run view --job=<job-id>
+View this run on GitHub: https://github.com/ceciliagalvaoo/deploy-demo/actions/runs/46735523372
+$ gh api repos/ceciliagalvaoo/deploy-demo/actions/runs/46735523372 --jq '{head_branch,head_sha,event,conclusion,created_at,updated_at}'
+{"conclusion":"success","created_at":"2026-12-01T20:14:54Z","event":"push","head_branch":"main","head_sha":"ddb51a1d21e631d9eced87f3b9a6c9bbb3e9bb00","updated_at":"2026-12-01T20:16:14Z"}
+$ gh api repos/ceciliagalvaoo/deploy-demo/actions/runs/46735523372/artifacts --jq '.artifacts[] | "\(.name) \(.size_in_bytes) bytes"'
+probe-canary-abort 204 bytes
+probe-blue-green 224 bytes
+probe-rolling 338 bytes
+$ gh run view 46735523372 --log | grep -E 'requests=|PASSED|FAILED|canary error rate|aborted'   (job | timestamp message)
+deploy (canary-abort) | 2026-12-01T20:15:32.3244128Z    canary error rate: 58.3 %   (limit: 2 %)
+deploy (canary-abort) | 2026-12-01T20:15:32.6150094Z OK: the rollout of the flaky version was aborted
+deploy (canary-abort) | 2026-12-01T20:15:35.6337315Z scenario canary-abort: PASSED
+deploy (blue-green) | 2026-12-01T20:15:24.1984190Z requests=107  failed=0
+deploy (blue-green) | 2026-12-01T20:15:24.2017052Z scenario blue-green: PASSED
+deploy (rolling) | 2026-12-01T20:16:09.4095819Z requests=363  failed=0
+deploy (rolling) | 2026-12-01T20:16:09.4131645Z scenario rolling: PASSED
+
+==================================================================
+$ gh run view 46736404436
+
+X ci-deliberate-failure cd · 46736404436
+Triggered via workflow_dispatch about 3 minutes ago
+
+JOBS
+X deploy (rolling) in 1m26s (ID 142961374233)
+  ✓ Set up job
+  ✓ Run actions/checkout@v6
+  ✓ Build the images (in a real pipeline: the images published in Lab 8)
+  ✓ Make the scripts executable
+  X Deploy in the ephemeral environment and verify the strategy
+  ✓ Keep the evidence
+  ✓ Post Run actions/checkout@v6
+  ✓ Complete job
+X deploy (blue-green) in 26s (ID 142961374694)
+  ✓ Set up job
+  ✓ Run actions/checkout@v6
+  ✓ Build the images (in a real pipeline: the images published in Lab 8)
+  ✓ Make the scripts executable
+  X Deploy in the ephemeral environment and verify the strategy
+  ✓ Keep the evidence
+  ✓ Post Run actions/checkout@v6
+  ✓ Complete job
+✓ deploy (canary-abort) in 44s (ID 142961374806)
+
+ANNOTATIONS
+
+X Process completed with exit code 1.
+deploy (rolling): .github#43
+
+
+X Process completed with exit code 1.
+deploy (blue-green): .github#74
+
+
+
+ARTIFACTS
+probe-canary-abort
+probe-rolling
+probe-blue-green
+
+To see what failed, try: gh run view 46736404436 --log-failed
+View this run on GitHub: https://github.com/ceciliagalvaoo/deploy-demo/actions/runs/46736404436
+$ gh api repos/ceciliagalvaoo/deploy-demo/actions/runs/46736404436 --jq '{head_branch,head_sha,event,conclusion,created_at,updated_at}'
+{"conclusion":"failure","created_at":"2026-12-01T20:19:29Z","event":"workflow_dispatch","head_branch":"ci-deliberate-failure","head_sha":"5208030f3772767fd73215080c91c4535244bfca","updated_at":"2026-12-01T20:21:01Z"}
+$ gh api repos/ceciliagalvaoo/deploy-demo/actions/runs/46736404436/artifacts --jq '.artifacts[] | "\(.name) \(.size_in_bytes) bytes"'
+probe-canary-abort 204 bytes
+probe-rolling 345 bytes
+probe-blue-green 220 bytes
+$ gh run view 46736404436 --log | grep -E 'requests=|PASSED|FAILED|canary error rate|aborted'   (job | timestamp message)
+deploy (rolling) | 2026-12-01T20:20:54.2146384Z FAILED: 1 requests failed during the deployment
+deploy (rolling) | 2026-12-01T20:20:54.2146918Z requests=371  failed=1
+deploy (blue-green) | 2026-12-01T20:19:55.9147967Z requests=60  failed=0
+deploy (blue-green) | 2026-12-01T20:19:55.9175167Z FAILED: the final version is not 2.0.0
+deploy (canary-abort) | 2026-12-01T20:20:10.9487819Z    canary error rate: 50.0 %   (limit: 2 %)
+deploy (canary-abort) | 2026-12-01T20:20:11.2004614Z OK: the rollout of the flaky version was aborted
+deploy (canary-abort) | 2026-12-01T20:20:14.1805034Z scenario canary-abort: PASSED
+
+Note: every job also showed the annotation "Node.js 20 is deprecated ... actions/upload-artifact@v4" (a warning, not an error).
+
+==================================================================
+Run 46735137695: failed in 0 s, no job started. The step name of the lab
+  - name: Build the images (in a real pipeline: the images published in Lab 8)
+contains ': ' in a plain YAML value. Local check of that version:
+$ git show 57a0c26:.github/workflows/cd.yml | python3 -c 'import sys,yaml; yaml.safe_load(sys.stdin)'
+    raise ScannerError(None, None,
+yaml.scanner.ScannerError: mapping values are not allowed here
+  in "<stdin>", line 24, column 51
+Fixed in ddb51a1 by quoting the name.
+
+==================================================================
+Run 46736404436 (branch ci-deliberate-failure, commit 5208030 = evidence/task-6-deliberate-failure.patch)
+
+$ gh run download 46736404436 -n probe-blue-green ; awk '{print $1}' probe-blue-green.log | uniq -c
+     34 1.0.0
+     26 2.1.0
+-> the broken 2.1.0 went live; its / answers 200, so assert_no_errors passed and assert_final_version failed.
+
+$ gh run download 46736404436 -n probe-rolling ; head -3 probe-rolling.log ; grep -cE ' (000|5[0-9][0-9])$' probe-rolling.log
+ 000
+1.0.0 321e402ea5bf default 200
+1.0.0 321e402ea5bf default 200
+1
+$ grep -nE ' (000|5[0-9][0-9])$' probe-rolling.log
+1: 000
+$ gh run view --job 142961374233 --log   (step 'Deploy in the ephemeral environment', script output only)
+2026-12-01T20:20:14.8495898Z started 4 instances of 1.0.0 behind http://localhost:8080
+2026-12-01T20:20:24.1984742Z replaced app-2479 with app-59c8 (2.0.0)
+2026-12-01T20:20:32.5251957Z replaced app-25c2 with app-0864 (2.0.0)
+2026-12-01T20:20:40.8575431Z replaced app-61e6 with app-3862 (2.0.0)
+2026-12-01T20:20:49.2062877Z replaced app-66c5 with app-0d2e (2.0.0)
+2026-12-01T20:20:51.2082213Z rollout of 2.0.0 finished
+2026-12-01T20:20:54.2146384Z FAILED: 1 requests failed during the deployment
+2026-12-01T20:20:54.2146918Z requests=371  failed=1
+-> the patch does not touch rolling/. The only failed request is request 1, sent when 'rolling.sh init' had just
+   started the nginx router (init prints 'started' right after 'docker run', without waiting until nginx listens).
+   scenario.sh starts the probe immediately after init, so request 1 can reach port 8080 before nginx is ready.
+   During the rollout itself (2.0.0 replacing 1.0.0) no request failed. The same scenario passed in run 46735523372
+   (requests=363 failed=0) and locally: a flaky check (race in the test setup), not a downtime of the rolling strategy.
