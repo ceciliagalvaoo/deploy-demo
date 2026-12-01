@@ -1,0 +1,56 @@
+# Task 1.3: two environments and a test -> prod promotion
+date: 2026-12-01T19:23:16+01:00
+
+$ ./deploy-regular.sh 1.0.0 test
+[test] deploying 1.0.0 (currently: nothing)
+ Network lendit-test_default  Creating
+ Network lendit-test_default  Created
+ Container lendit-test-app-1  Creating
+ Container lendit-test-app-1  Created
+ Container lendit-test-app-1  Starting
+ Container lendit-test-app-1  Started
+[test] 1.0.0 is live on http://localhost:8081
+
+$ ./deploy-regular.sh 1.0.0 prod
+[prod] deploying 1.0.0 (currently: nothing)
+ Network lendit-prod_default  Creating
+ Network lendit-prod_default  Created
+ Container lendit-prod-app-1  Creating
+ Container lendit-prod-app-1  Created
+ Container lendit-prod-app-1  Starting
+ Container lendit-prod-app-1  Started
+[prod] 1.0.0 is live on http://localhost:8080
+
+$ docker compose ls
+NAME                STATUS              CONFIG FILES
+hospital-devops     running(1)          /mnt/c/Users/Inteli/Documents/GitHub/hospital-devops/docker-compose.yml
+lendit-prod         running(1)          /mnt/c/Users/Inteli/Documents/GitHub/deploy-demo/regular/compose.yml
+lendit-test         running(1)          /mnt/c/Users/Inteli/Documents/GitHub/deploy-demo/regular/compose.yml
+sitelog             running(1)          /mnt/c/Users/Inteli/Downloads/javaProject/docker-compose.yml
+
+$ ./deploy-regular.sh 2.0.0 test
+[test] deploying 2.0.0 (currently: 1.0.0)
+ Container lendit-test-app-1  Recreate
+ Container lendit-test-app-1  Recreated
+ Container lendit-test-app-1  Starting
+ Container lendit-test-app-1  Started
+[test] 2.0.0 is live on http://localhost:8081
+
+$ curl -s localhost:8081
+2.0.0 ae677f425810 default
+$ curl -s localhost:8080
+1.0.0 dc4848f21d69 default
+$ ./deploy-regular.sh 2.0.0 prod
+[prod] deploying 2.0.0 (currently: 1.0.0)
+ Container lendit-prod-app-1  Recreate
+ Container lendit-prod-app-1  Recreated
+ Container lendit-prod-app-1  Starting
+ Container lendit-prod-app-1  Started
+[prod] 2.0.0 is live on http://localhost:8080
+
+$ curl -s localhost:8080
+2.0.0 52fba7610d63 default
+$ cat .deployed-test .deployed-prod
+2.0.0
+2.0.0
+

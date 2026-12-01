@@ -1,0 +1,7 @@
+services:
+  app:
+    image: demo-app:${VERSION:-1.0.0}
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      READY_DELAY: ${READY_DELAY:-0}       # lets you simulate a slow start
