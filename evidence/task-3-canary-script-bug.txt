@@ -1,0 +1,87 @@
+# Task 3: canary-rollout.sh stops in a fresh environment (diagnosis)
+date: 2026-12-01T19:38:09+01:00
+
+Hypothesis: with a freshly started router the access log contains no pool lines yet, so grep in pool_lines exits 1;
+with 'set -o pipefail' the assignment BEFORE="$(pool_lines | wc -l)" returns 1 and 'set -e' stops the script silently.
+
+$ cp .env.example .env
+
+$ ./set-canary.sh 0
+canary share: 0 %
+
+$ docker compose up -d
+
+$ sleep 3
+
+$ docker compose logs --no-log-prefix router | grep -cE ' (stable|canary) [0-9]{3}$'
+0
+
+$ bash -x ./canary-rollout.sh 2.0.0 2>&1 | tail -n 12
++ for PCT in $STEPS
++ echo '2) the canary receives 5 % of the traffic'
+2) the canary receives 5 % of the traffic
++ ./set-canary.sh 5
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/12/01 18:38:29 [notice] 63#63: signal process started
+++ pool_lines
+++ wc -l
+++ docker compose logs --no-log-prefix router
+++ grep -E ' (stable|canary) [0-9]{3}$'
++ BEFORE=0
+(exit code: 1)
+
+## Control: the same script, unchanged, after 20 requests went through the router (log not empty)
+$ docker compose down
+(exit code: 0)
+
+$ cp .env.example .env
+(exit code: 0)
+
+$ ./set-canary.sh 0
+canary share: 0 %
+(exit code: 0)
+
+$ docker compose up -d
+(exit code: 0)
+
+$ sleep 3
+(exit code: 0)
+
+$ ../probe.sh http://localhost:8080/ 20 0.05 | tail -n 2
+--- summary (version variant status) ---
+     20 1.0.0 default 200
+(exit code: 0)
+
+$ STEPS='5' REQUESTS=50 ./canary-rollout.sh 2.0.0 | tail -n 4
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/12/01 18:38:42 [notice] 39#39: signal process started
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/12/01 18:38:52 [notice] 63#63: signal process started
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/12/01 18:39:05 [notice] 87#87: signal process started
+2) the canary receives 5 % of the traffic
+   canary error rate: 0.0 %   (limit: 2 %)
+3) promoting: upgrading stable to 2.0.0 while the canary serves everything
+done: stable and canary both run 2.0.0, all the traffic goes to stable
+(exit code: 0)
+
+
+## Consequence for Task 6: ci/scenario.sh canary-abort with the ORIGINAL pool_lines (copy of the repository, date: 2026-12-01T20:06:37+01:00)
+$ grep -n 'pool_lines()' canary/canary-rollout.sh
+12:pool_lines() { docker compose logs --no-log-prefix router 2>/dev/null | grep -E ' (stable|canary) [0-9]{3}$'; }
+$ bash ci/scenario.sh canary-abort
+canary share: 0 %
+1) deploying the canary 2.2.0-flaky with 0 % of the traffic
+2) the canary receives 5 % of the traffic
+OK: the rollout of the flaky version was aborted
+FAILED: users still receive the flaky version
+(exit code: 1)
+-> the scenario FAILS. canary-rollout.sh died at 'BEFORE=...' (exit 1) right after './set-canary.sh 5', before measuring
+   anything and without returning to 0 %. The scenario read the non-zero exit as 'aborted', but the router was left
+   sending 5 % of the requests to the flaky canary, so the final probe still received 2.2.0 answers.
+   With the fix (task-6-local-scenarios.txt) the abort happens for the right reason ('canary error rate: 29.4 %'),
+   the share returns to 0 %, and the scenario passes.

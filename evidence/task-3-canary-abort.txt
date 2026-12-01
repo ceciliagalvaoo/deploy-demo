@@ -1,0 +1,103 @@
+# Task 3.4: the canary that must be stopped (2.2.0-flaky, FAIL_RATE=0.5)
+date: 2026-12-01T19:41:28+01:00
+
+$ docker compose down
+(exit code: 0)
+
+$ cp .env.example .env
+(exit code: 0)
+
+$ ./set-canary.sh 0
+canary share: 0 %
+(exit code: 0)
+
+$ docker compose up -d
+(exit code: 0)
+
+$ sleep 3
+(exit code: 0)
+
+$ ./canary-rollout.sh 2.2.0-flaky ; echo "exit code: $?"
+1) deploying the canary 2.2.0-flaky with 0 % of the traffic
+2) the canary receives 5 % of the traffic
+   canary error rate: 21.4 %   (limit: 2 %)
+!! the canary is not healthy: ROLLING BACK (all the traffic to stable)
+exit code: 1
+
+$ ./analyze.sh
+stable  requests=386   errors=0    error_rate=0.0%
+canary  requests=14    errors=3    error_rate=21.4%
+(exit code: 0)
+
+$ docker compose logs --no-log-prefix router | grep -E ' (stable|canary) [0-9]{3}$' | awk '{print $2, $3}' | sort | uniq -c
+     11 canary 200
+      3 canary 500
+    386 stable 200
+
+## After the abort: are users still served by the flaky version?
+$ cat .env
+STABLE_VERSION=1.0.0
+CANARY_VERSION=2.2.0-flaky
+(exit code: 0)
+
+$ ../probe.sh http://localhost:8080/ 50 0.05
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+1.0.0 d91bbdef8017 default 200
+--- summary (version variant status) ---
+     50 1.0.0 default 200
+(exit code: 0)
+
+$ docker compose down
+(exit code: 0)
+
+$ rm -f .env
+(exit code: 0)
+
