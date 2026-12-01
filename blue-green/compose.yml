@@ -1,0 +1,13 @@
+services:
+  blue:
+    image: demo-app:${BLUE_VERSION:-1.0.0}
+    ports: ["8091:8080"]
+  green:
+    image: demo-app:${GREEN_VERSION:-1.0.0}
+    ports: ["8092:8080"]
+  router:
+    image: nginx:1.27-alpine
+    ports: ["8080:80"]
+    volumes:
+      - ./router:/etc/nginx/conf.d:ro
+    depends_on: [blue, green]

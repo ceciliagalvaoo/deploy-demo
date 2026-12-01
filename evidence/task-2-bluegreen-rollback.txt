@@ -1,0 +1,319 @@
+# Task 2.4: instant rollback by switching back
+date: 2026-12-01T19:29:52+01:00
+state before: live=green
+
+## Rollback: ./switch.sh blue
+$ ./probe.sh http://localhost:8080/ 150 0.1        # terminal 1, started first
+$ cd blue-green && time ./switch.sh blue        # terminal 2, started 2 s later
+--- terminal 2 output ---
+deploy started:  19:29:54.492
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/12/01 18:29:55 [notice] 63#63: signal process started
+live environment: blue
+
+real	0m1.531s
+user	0m0.398s
+sys	0m0.344s
+deploy finished: 19:29:56.050  exit code: 0  duration: 1.6 s
+[1]+  Done                    ( PROBE_LOG=/tmp/probe-exp.log ./probe.sh $pargs > "$plog" 2>&1 )
+--- terminal 1 output (probe, complete) ---
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+--- summary (version variant status) ---
+    121 1.0.0 default 200
+     29 2.0.0 default 200
+
+## Rollback measured with the timestamped probe: ./switch.sh green (forward) then ./switch.sh blue (rollback)
+$ tsprobe.sh http://localhost:8080/ 100 0.1   # timestamped probe: '<epoch> <body> <status> <curl time_total>'
+$ cd blue-green && ./switch.sh green && sleep 3 && time ./switch.sh blue
+deploy started at 1796149813.534836507
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/12/01 18:30:15 [notice] 87#87: signal process started
+live environment: green
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/12/01 18:30:19 [notice] 111#111: signal process started
+live environment: blue
+
+real	0m1.926s
+user	0m0.606s
+sys	0m0.514s
+exit code: 0
+deploy finished at 1796149820.037593253
+[1]+  Done                    bash $S/tsprobe.sh "$1" "$2" "$3" > "$tl"
+--- timestamped probe lines that were not 200, with neighbours ---
+--- versions ---
+     64 1.0.0 200
+     36 2.0.0 200
+--- gap ---
+no failed requests
+
+## Switch forward again: ./switch.sh green
+$ ./probe.sh http://localhost:8080/ 100 0.1        # terminal 1, started first
+$ cd blue-green && time ./switch.sh green        # terminal 2, started 2 s later
+--- terminal 2 output ---
+deploy started:  19:30:27.367
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/12/01 18:30:28 [notice] 135#135: signal process started
+live environment: green
+
+real	0m1.419s
+user	0m0.362s
+sys	0m0.338s
+deploy finished: 19:30:28.850  exit code: 0  duration: 1.5 s
+[1]+  Done                    ( PROBE_LOG=/tmp/probe-exp.log ./probe.sh $pargs > "$plog" 2>&1 )
+--- terminal 1 output (probe, complete) ---
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+1.0.0 8874767f668b default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+2.0.0 96d61e7901df default 200
+--- summary (version variant status) ---
+     71 2.0.0 default 200
+     29 1.0.0 default 200
