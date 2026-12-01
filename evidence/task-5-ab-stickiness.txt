@@ -1,0 +1,63 @@
+# Task 5.1-5.2: A/B environment and stickiness
+date: 2026-12-01T19:51:24+01:00
+
+$ docker compose up -d
+
+$ sleep 3
+
+$ curl -s -c jar.txt -b jar.txt localhost:8080 ; echo
+1.0.0 05319ead6d92 A
+
+$ cat jar.txt | grep -v '^#' | grep ab
+localhost	FALSE	/	FALSE	1796237490	ab	a
+
+$ for i in 1 2 3 4 5; do curl -s -b jar.txt localhost:8080 ; echo; done
+1.0.0 05319ead6d92 A
+1.0.0 05319ead6d92 A
+1.0.0 05319ead6d92 A
+1.0.0 05319ead6d92 A
+1.0.0 05319ead6d92 A
+
+## new visitors without a cookie (10 visits)
+$ for i in $(seq 1 10); do curl -s localhost:8080 ; echo; done
+1.0.0 dc70f1380208 B
+1.0.0 dc70f1380208 B
+1.0.0 05319ead6d92 A
+1.0.0 dc70f1380208 B
+1.0.0 05319ead6d92 A
+1.0.0 dc70f1380208 B
+1.0.0 05319ead6d92 A
+1.0.0 dc70f1380208 B
+1.0.0 05319ead6d92 A
+1.0.0 dc70f1380208 B
+
+$ curl -s -H 'Cookie: ab=b' localhost:8080 ; echo
+1.0.0 dc70f1380208 B
+
+$ curl -s -H 'Cookie: ab=a' localhost:8080 ; echo
+1.0.0 05319ead6d92 A
+
+$ curl -s -D - -o /dev/null localhost:8080 | grep -i set-cookie
+Set-Cookie: ab=b; Path=/; Max-Age=86400
+
+$ docker compose logs --no-log-prefix router | grep -E ' (a|b) /' | tail -n 20
+2026-12-01T18:51:30+00:00 a / 200
+2026-12-01T18:51:30+00:00 a / 200
+2026-12-01T18:51:30+00:00 a / 200
+2026-12-01T18:51:31+00:00 a / 200
+2026-12-01T18:51:31+00:00 a / 200
+2026-12-01T18:51:31+00:00 a / 200
+2026-12-01T18:51:31+00:00 b / 200
+2026-12-01T18:51:31+00:00 b / 200
+2026-12-01T18:51:31+00:00 a / 200
+2026-12-01T18:51:31+00:00 b / 200
+2026-12-01T18:51:31+00:00 a / 200
+2026-12-01T18:51:31+00:00 b / 200
+2026-12-01T18:51:31+00:00 a / 200
+2026-12-01T18:51:31+00:00 b / 200
+2026-12-01T18:51:31+00:00 a / 200
+2026-12-01T18:51:31+00:00 b / 200
+2026-12-01T18:51:31+00:00 b / 200
+2026-12-01T18:51:31+00:00 a / 200
+2026-12-01T18:51:31+00:00 b / 200
+

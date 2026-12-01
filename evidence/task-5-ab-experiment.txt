@@ -1,0 +1,25 @@
+# Task 5.3: A/B experiment with simulated users (true conversion: A=10 %, B=14 %)
+date: 2026-12-01T19:51:38+01:00
+
+$ docker compose down && docker compose up -d
+
+$ sleep 3
+
+$ time ./simulate-users.sh 1500 10 14
+simulated 1500 users
+
+real	0m50.938s
+user	0m17.835s
+sys	0m22.728s
+
+$ ./ab-report.sh
+variant A: visitors=732   conversions=85   rate=11.61%
+variant B: visitors=768   conversions=112  rate=14.58%
+difference (B - A) = +2.97 points, z = 1.70  ->  not significant
+
+$ docker compose logs --no-log-prefix router | grep -E ' (a|b) /(convert)? [0-9]{3}$' | awk '{print $2, $3, $4}' | sort | uniq -c
+    732 a / 200
+     85 a /convert 200
+    768 b / 200
+    112 b /convert 200
+

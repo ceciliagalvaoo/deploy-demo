@@ -1,0 +1,18 @@
+# Task 5 (supplementary): a sample size planned in advance
+date: 2026-12-01T20:00:49+01:00
+
+Planned with the usual two-proportion formula (alpha=0.05 two-sided, power 80 %), for p_A=0.10, p_B=0.14:
+n per variant = (1.96+0.8416)^2 * (0.10*0.90 + 0.14*0.86) / 0.04^2 = 1032  -> about 2066 users in total at 50/50
+Chosen: 4000 users (about 2000 per variant), one decision at the end.
+
+$ docker compose down && docker compose up -d && sleep 3
+$ ./simulate-users.sh 4000 10 14
+simulated 4000 users
+$ ./ab-report.sh
+variant A: visitors=1987  conversions=194  rate=9.76%
+variant B: visitors=2013  conversions=255  rate=12.67%
+difference (B - A) = +2.90 points, z = 2.91  ->  SIGNIFICANT at 95 %
+
+## Clean up
+$ docker compose down
+$ rm -f jar.txt

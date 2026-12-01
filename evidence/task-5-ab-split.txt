@@ -1,0 +1,30 @@
+# Task 5.4.3: an unequal split (B gets 10 % of the new visitors), true conversion A=10 %, B=14 %
+date: 2026-12-01T19:59:37+01:00
+
+$ docker compose down && docker compose up -d && sleep 3   # fresh log
+$ sed -i 's/    50%  b;/    10%  b;/' router/default.conf   # = changing 50% to 10% by hand
+split_clients "${request_id}" $assigned {
+    10%  b;
+    *    a;
+}
+$ docker compose exec -T router nginx -s reload
+2026/12/01 18:59:47 [notice] 33#33: signal process started
+$ ./simulate-users.sh 1500 10 14
+simulated 1500 users
+$ ./ab-report.sh
+variant A: visitors=1349  conversions=109  rate=8.08%
+variant B: visitors=151   conversions=26   rate=17.22%
+difference (B - A) = +9.14 points, z = 3.72  ->  SIGNIFICANT at 95 %
+
+$ sed -i 's/    10%  b;/    50%  b;/' router/default.conf && docker compose exec -T router nginx -s reload   # restore 50/50
+2026/12/01 19:00:34 [notice] 51#51: signal process started
+split_clients "${request_id}" $assigned {
+    50%  b;
+    *    a;
+
+## Precision of each estimate (95 % interval = rate +/- 1.96*sqrt(p(1-p)/n)), computed from the report above
+variant A: n=1349 rate=8.08%  95% interval 6.63% .. 9.53%  (half-width 1.45 points)
+variant B: n=151 rate=17.22%  95% interval 11.20% .. 23.24%  (half-width 6.02 points)
+for comparison, the 50/50 run (task-5-ab-experiment.txt):
+variant A: n=732 rate=11.61%  95% interval 9.29% .. 13.93%  (half-width 2.32 points)
+variant B: n=768 rate=14.58%  95% interval 12.09% .. 17.08%  (half-width 2.50 points)

@@ -1,0 +1,15 @@
+services:
+  variant-a:
+    image: demo-app:1.0.0
+    environment:
+      UI_VARIANT: A
+  variant-b:
+    image: demo-app:1.0.0
+    environment:
+      UI_VARIANT: B
+  router:
+    image: nginx:1.27-alpine
+    ports: ["8080:80"]
+    volumes:
+      - ./router:/etc/nginx/conf.d:ro
+    depends_on: [variant-a, variant-b]

@@ -1,0 +1,55 @@
+# Task 5.4.1: A/A test (both variants convert at 10 %), five runs on a fresh environment each
+date: 2026-12-01T19:52:50+01:00
+
+## A/A run 1
+$ docker compose down && docker compose up -d && sleep 3
+$ ./simulate-users.sh 1500 10 10
+simulated 1500 users
+$ ./ab-report.sh
+variant A: visitors=751   conversions=52   rate=6.92%
+variant B: visitors=749   conversions=84   rate=11.21%
+difference (B - A) = +4.29 points, z = 2.89  ->  SIGNIFICANT at 95 %
+
+## A/A run 2
+$ docker compose down && docker compose up -d && sleep 3
+$ ./simulate-users.sh 1500 10 10
+simulated 1500 users
+$ ./ab-report.sh
+variant A: visitors=771   conversions=73   rate=9.47%
+variant B: visitors=729   conversions=67   rate=9.19%
+difference (B - A) = -0.28 points, z = -0.18  ->  not significant
+
+## A/A run 3
+$ docker compose down && docker compose up -d && sleep 3
+$ ./simulate-users.sh 1500 10 10
+simulated 1500 users
+$ ./ab-report.sh
+variant A: visitors=777   conversions=78   rate=10.04%
+variant B: visitors=723   conversions=78   rate=10.79%
+difference (B - A) = +0.75 points, z = 0.48  ->  not significant
+
+## A/A run 4
+$ docker compose down && docker compose up -d && sleep 3
+$ ./simulate-users.sh 1500 10 10
+simulated 1500 users
+$ ./ab-report.sh
+variant A: visitors=782   conversions=71   rate=9.08%
+variant B: visitors=718   conversions=56   rate=7.80%
+difference (B - A) = -1.28 points, z = -0.89  ->  not significant
+
+## A/A run 5
+$ docker compose down && docker compose up -d && sleep 3
+$ ./simulate-users.sh 1500 10 10
+simulated 1500 users
+$ ./ab-report.sh
+variant A: visitors=756   conversions=70   rate=9.26%
+variant B: visitors=744   conversions=82   rate=11.02%
+difference (B - A) = +1.76 points, z = 1.13  ->  not significant
+
+## Summary of the five runs
+run 1: difference (B - A) = +4.29 points, z = 2.89  ->  SIGNIFICANT at 95 %
+run 2: difference (B - A) = -0.28 points, z = -0.18  ->  not significant
+run 3: difference (B - A) = +0.75 points, z = 0.48  ->  not significant
+run 4: difference (B - A) = -1.28 points, z = -0.89  ->  not significant
+run 5: difference (B - A) = +1.76 points, z = 1.13  ->  not significant
+-> 1 of 5 A/A runs reported a 'significant' difference although both variants convert at 10 %

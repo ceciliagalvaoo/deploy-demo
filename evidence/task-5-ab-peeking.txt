@@ -1,0 +1,85 @@
+# Task 5.4.2: peeking (true conversion A=10 %, B=14 %; ten batches of 200 users, report after each)
+date: 2026-12-01T19:58:09+01:00
+
+$ docker compose down && docker compose up -d && sleep 3
+## batch 1 (cumulative users: 200)
+$ ./simulate-users.sh 200 10 14 && ./ab-report.sh
+simulated 200 users
+variant A: visitors=104   conversions=10   rate=9.62%
+variant B: visitors=96    conversions=11   rate=11.46%
+difference (B - A) = +1.84 points, z = 0.42  ->  not significant
+
+## batch 2 (cumulative users: 400)
+$ ./simulate-users.sh 200 10 14 && ./ab-report.sh
+simulated 200 users
+variant A: visitors=195   conversions=24   rate=12.31%
+variant B: visitors=205   conversions=21   rate=10.24%
+difference (B - A) = -2.06 points, z = -0.65  ->  not significant
+
+## batch 3 (cumulative users: 600)
+$ ./simulate-users.sh 200 10 14 && ./ab-report.sh
+simulated 200 users
+variant A: visitors=289   conversions=30   rate=10.38%
+variant B: visitors=311   conversions=33   rate=10.61%
+difference (B - A) = +0.23 points, z = 0.09  ->  not significant
+
+## batch 4 (cumulative users: 800)
+$ ./simulate-users.sh 200 10 14 && ./ab-report.sh
+simulated 200 users
+variant A: visitors=388   conversions=41   rate=10.57%
+variant B: visitors=412   conversions=51   rate=12.38%
+difference (B - A) = +1.81 points, z = 0.80  ->  not significant
+
+## batch 5 (cumulative users: 1000)
+$ ./simulate-users.sh 200 10 14 && ./ab-report.sh
+simulated 200 users
+variant A: visitors=501   conversions=49   rate=9.78%
+variant B: visitors=499   conversions=64   rate=12.83%
+difference (B - A) = +3.05 points, z = 1.52  ->  not significant
+
+## batch 6 (cumulative users: 1200)
+$ ./simulate-users.sh 200 10 14 && ./ab-report.sh
+simulated 200 users
+variant A: visitors=597   conversions=53   rate=8.88%
+variant B: visitors=603   conversions=81   rate=13.43%
+difference (B - A) = +4.56 points, z = 2.50  ->  SIGNIFICANT at 95 %
+
+## batch 7 (cumulative users: 1400)
+$ ./simulate-users.sh 200 10 14 && ./ab-report.sh
+simulated 200 users
+variant A: visitors=707   conversions=69   rate=9.76%
+variant B: visitors=693   conversions=89   rate=12.84%
+difference (B - A) = +3.08 points, z = 1.82  ->  not significant
+
+## batch 8 (cumulative users: 1600)
+$ ./simulate-users.sh 200 10 14 && ./ab-report.sh
+simulated 200 users
+variant A: visitors=803   conversions=81   rate=10.09%
+variant B: visitors=797   conversions=109  rate=13.68%
+difference (B - A) = +3.59 points, z = 2.22  ->  SIGNIFICANT at 95 %
+
+## batch 9 (cumulative users: 1800)
+$ ./simulate-users.sh 200 10 14 && ./ab-report.sh
+simulated 200 users
+variant A: visitors=907   conversions=92   rate=10.14%
+variant B: visitors=893   conversions=118  rate=13.21%
+difference (B - A) = +3.07 points, z = 2.03  ->  SIGNIFICANT at 95 %
+
+## batch 10 (cumulative users: 2000)
+$ ./simulate-users.sh 200 10 14 && ./ab-report.sh
+simulated 200 users
+variant A: visitors=1007  conversions=99   rate=9.83%
+variant B: visitors=993   conversions=135  rate=13.60%
+difference (B - A) = +3.76 points, z = 2.62  ->  SIGNIFICANT at 95 %
+
+## z after every batch
+batch 1 (users=200): difference (B - A) = +1.84 points, z = 0.42  ->  not significant
+batch 2 (users=400): difference (B - A) = -2.06 points, z = -0.65  ->  not significant
+batch 3 (users=600): difference (B - A) = +0.23 points, z = 0.09  ->  not significant
+batch 4 (users=800): difference (B - A) = +1.81 points, z = 0.80  ->  not significant
+batch 5 (users=1000): difference (B - A) = +3.05 points, z = 1.52  ->  not significant
+batch 6 (users=1200): difference (B - A) = +4.56 points, z = 2.50  ->  SIGNIFICANT at 95 %
+batch 7 (users=1400): difference (B - A) = +3.08 points, z = 1.82  ->  not significant
+batch 8 (users=1600): difference (B - A) = +3.59 points, z = 2.22  ->  SIGNIFICANT at 95 %
+batch 9 (users=1800): difference (B - A) = +3.07 points, z = 2.03  ->  SIGNIFICANT at 95 %
+batch 10 (users=2000): difference (B - A) = +3.76 points, z = 2.62  ->  SIGNIFICANT at 95 %
