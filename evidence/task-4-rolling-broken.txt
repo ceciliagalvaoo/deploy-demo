@@ -1,0 +1,287 @@
+# Task 4.3: a broken release stops by itself
+date: 2026-12-01T19:44:42+01:00
+
+$ ./rolling.sh status
+app-629a 2.0.0
+app-56c5 2.0.0
+app-1e67 2.0.0
+app-765b 2.0.0
+
+$ ./probe.sh http://localhost:8080/ 250 0.1        # terminal 1, started first
+$ cd rolling && ./rolling.sh deploy 2.1.0-broken        # terminal 2, started 2 s later
+--- terminal 2 output ---
+deploy started:  19:44:44.978
+!! app-1986 did not become healthy: the rollout is STOPPED. The remaining old instances keep serving.
+deploy finished: 19:45:02.965  exit code: 1  duration: 18.0 s
+[1]+  Done                    ( PROBE_LOG=/tmp/probe-exp.log ./probe.sh $pargs > "$plog" 2>&1 )
+--- terminal 1 output (probe, complete) ---
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+2.0.0 35bc21f83792 default 200
+2.0.0 f630293e595a default 200
+2.0.0 7f1d9f9baf7e default 200
+2.0.0 af35b3965854 default 200
+--- summary (version variant status) ---
+    250 2.0.0 default 200
+
+$ ./rolling.sh status
+app-629a 2.0.0
+app-56c5 2.0.0
+app-1e67 2.0.0
+app-765b 2.0.0
+$ docker ps --filter name=app- --format '{{.Names}} {{.Image}} {{.Status}}'
+app-765b demo-app:2.0.0 Up About a minute (healthy)
+app-1e67 demo-app:2.0.0 Up About a minute (healthy)
+app-56c5 demo-app:2.0.0 Up About a minute (healthy)
+app-629a demo-app:2.0.0 Up 2 minutes (healthy)
+
+## Compact view (per 50 requests)
+requests    1-  50: 2.0.0/200=50  hosts=4
+requests   51- 100: 2.0.0/200=50  hosts=4
+requests  101- 150: 2.0.0/200=50  hosts=4
+requests  151- 200: 2.0.0/200=50  hosts=4
+requests  201- 250: 2.0.0/200=50  hosts=4
