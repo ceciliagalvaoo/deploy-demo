@@ -1,0 +1,50 @@
+# Task 0: Preparation
+date: 2026-12-01T19:22:33+01:00
+host: WSL2 (6.6.87.2-microsoft-standard-WSL2), bash 5.2.21(1)-release
+
+## Prerequisites
+$ docker compose version
+Docker Compose version v2.39.4-desktop.1
+$ docker version --format '{{.Client.Version}} / {{.Server.Version}}'
+28.5.1 / 28.4.0
+$ bash --version | head -1
+GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+$ curl --version | head -1
+curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.7
+$ awk --version | head -1
+GNU Awk 5.2.1, API 3.2, PMA Avon 8-g1, (GNU MPFR 4.2.1, GNU MP 6.3.0)
+$ sed --version | head -1
+sed (GNU sed) 4.9
+$ git --version
+git version 2.43.0
+$ ss -ltnH | grep -E ":(808[0-9]|809[0-2])\b"  (WSL side)
+(none listening)
+$ powershell Get-NetTCPConnection -State Listen | ports 8080-8092  (Windows side)
+listening sockets: 0
+
+## Build the four images
+$ docker build -t demo-app:1.0.0        --build-arg APP_VERSION=1.0.0 app
+sha256:16e5c126f3645717f1e8f436bb4c4dbe5475605c69b8c2844dec56232c2a10c5
+$ docker build -t demo-app:2.0.0        --build-arg APP_VERSION=2.0.0 app
+sha256:4aeb085ebfc3715b5b04f4b1d091282d5ca03f594a8147b2542e20f9f55724a6
+$ docker build -t demo-app:2.1.0-broken --build-arg APP_VERSION=2.1.0 --build-arg BROKEN_HEALTH=true app
+sha256:4fa7d376d4f9d2644ecb3ae959539e7a41878d5f0512904a4eb036f1ca744cb6
+$ docker build -t demo-app:2.2.0-flaky  --build-arg APP_VERSION=2.2.0 --build-arg FAIL_RATE=0.5 app
+sha256:421e14ba0c4958f19ec2afe6115d640c1ec747ab7b60772e86a4bd65de024e07
+$ docker images demo-app
+REPOSITORY   TAG            IMAGE ID       CREATED         SIZE
+demo-app     2.1.0-broken   4fa7d376d4f9   8 seconds ago   239MB
+demo-app     1.0.0          16e5c126f364   8 seconds ago   239MB
+demo-app     2.2.0-flaky    421e14ba0c49   8 seconds ago   239MB
+demo-app     2.0.0          4aeb085ebfc3   8 seconds ago   239MB
+
+## Check version 1.0.0
+$ docker run --rm -d --name demo-check -p 8080:8080 demo-app:1.0.0
+$ curl localhost:8080
+1.0.0 a40333c492ae default
+$ curl localhost:8080/health
+ok
+$ docker inspect --format {{.State.Health.Status}} demo-check
+starting
+$ docker stop demo-check
+demo-check
